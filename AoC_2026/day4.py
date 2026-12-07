@@ -30,5 +30,5 @@ with open("inputs/day4.txt", "r", encoding="utf-8") as file:
 
 part2 = solve_barcode(part2_barcode)
 
-print("Part 1: " + str(part1))
-print("Part 2: " + str(part2))
+print(f"Part 1: {part1}")
+print(f"Part 2: {part2}")

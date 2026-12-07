@@ -31,5 +31,5 @@ for i in range(len(tree_grid)):
                 ):
                     part2 += 1
 
-print("Part 1: " + str(part1))
-print("Part 2: " + str(part2))
+print(f"Part 1: {part1}")
+print(f"Part 2: {part2}")

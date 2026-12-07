@@ -31,5 +31,5 @@ part1 = sum(set().union(*calculate_permutations([{0}], 1, 3)))
 # Empirically tested more and more depths until the number stopped changing. From 12+ it was always the same
 part2 = sum(set().union(*calculate_permutations([{0}], 1, 12)))
 
-print("Part 1: " + str(part1))
-print("Part 2: " + str(part2))
+print(f"Part 1: {part1}")
+print(f"Part 2: {part2}")

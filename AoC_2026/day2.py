@@ -3,13 +3,13 @@ with open("inputs/day2.txt", "r", encoding="utf-8") as file:
 
 distance = lambda a, b: ("roygbv".index(b) - "roygbv".index(a) - 1) % 6 + 1
 
-part1_distance = 0
+part1 = 0
 current = "r"
 for next in program:
-    part1_distance += distance(current, next)
+    part1 += distance(current, next)
     current = next
 
-part2_distance = len(program) * 6 - 5
+part2 = len(program) * 6 - 5
 
-print("Part 1: " + str(part1_distance))
-print("Part 1: " + str(part2_distance))
+print(f"Part 1: {part1}")
+print(f"Part 1: {part2}")
