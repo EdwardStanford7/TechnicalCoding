@@ -1,74 +1,104 @@
+from collections import defaultdict, deque
 from math import sqrt
+from sys import exit
 
-from z3 import And, Int, Or, Solver, sat
-
-
-class LightDict(dict):
-    def __missing__(self, key):
-        value = (Int(f"light{key}_x"), Int(f"light{key}_y"))
-        self[key] = value
-        return value
-
-
-lights = LightDict()
-s = Solver()
-
-
+graph = defaultdict(set)
 with open("inputs/day6.txt", "r", encoding="utf-8") as file:
     for line in file:
         [src, dests] = line.strip().split("-")
         src = int(src)
-
         dests = dests.split(",")
-
         for dest in dests:
             dest = int(dest)
+            graph[src].add(dest)
+            graph[dest].add(src)
 
-            x1 = lights[src][0]
-            x2 = lights[dest][0]
-            y1 = lights[src][1]
-            y2 = lights[dest][1]
-
-            s.add(
-                Or(
-                    And(Or(x1 == x2 + 1, x1 == x2 - 1), y1 == y2),
-                    And(Or(y1 == y2 + 1, y1 == y2 - 1), x1 == x2),
-                )
-            )
-
-
-grid_dim = int(sqrt(len(lights)))
-
-for light1 in lights.values():
-    x1 = light1[0]
-    y1 = light1[1]
-
-    for light2 in lights.values():
-        if light1 == light2:
-            continue
-
-        x2 = light2[0]
-        y2 = light2[1]
-
-        s.add(
-            Or(
-                x1 != x2,
-                y1 != y2,
-            )
-        )
-
-    s.add(And(x1 >= 0, x1 < grid_dim))
-    s.add(And(y1 >= 0, y1 < grid_dim))
-
-
+grid_dim = int(sqrt(len(graph)))
 grid_mid = grid_dim // 2
+grid = [[0 for _ in range(grid_dim)] for _ in range(grid_dim)]
 
-assert s.check() == sat
-model = s.model()
+corner = 0
+for src, dests in graph.items():
+    if len(dests) == 2:
+        corner = src
+        break
 
-for i, (x, y) in lights.items():
-    if model[x] == grid_mid and model[y] == grid_mid:
-        print("Part 1: " + str(i))
+queue = deque()
+queue.append((1, 0))
+queue.append((0, 1))
+grid[0][0] = corner
+used = {corner}
 
+x1, y1 = None, None
+x2, y2 = None, None
+x3, y3 = None, None
+x2026, y2026 = None, None
 
-# print("Part 2: " + str(part2))
+while len(queue) != 0:
+    x, y = queue.popleft()
+    if x >= grid_dim or y >= grid_dim or grid[x][y] != 0:
+        continue
+
+    possibilities = None
+    if x > 0:
+        if y > 0:
+            possibilities = graph[grid[x][y - 1]].intersection(graph[grid[x - 1][y]])
+        else:
+            possibilities = graph[grid[x - 1][y]]
+    elif y > 0:
+        possibilities = graph[grid[x][y - 1]]
+    else:
+        print("PANIC")
+        exit(-1)
+
+    possibilities -= used
+    element = possibilities.pop()
+    grid[x][y] = element
+    used.add(element)
+
+    if element == 1:
+        (x1, y1) = (x, y)
+    if element == 2:
+        (x2, y2) = (x, y)
+    if element == 3:
+        (x3, y3) = (x, y)
+    if element == 2026:
+        (x2026, y2026) = (x, y)
+
+    if x > y:
+        queue.append((x, y + 1))
+        queue.append((x + 1, y))
+    else:
+        queue.append((x + 1, y))
+        queue.append((x, y + 1))
+
+part1 = grid[grid_mid][grid_mid]
+
+orientations = [
+    lambda x, y: (x, y),
+    lambda x, y: (x, -y),
+    lambda x, y: (-x, y),
+    lambda x, y: (-x, -y),
+    lambda x, y: (y, x),
+    lambda x, y: (-y, x),
+    lambda x, y: (y, -x),
+    lambda x, y: (-y, -x),
+]
+
+part2_x = 0
+part2_y = 0
+
+for orientation in orientations:
+    new_x1, new_y1 = orientation(x1, y1)
+    new_x2, new_y2 = orientation(x2, y2)
+    new_x3, new_y3 = orientation(x3, y3)
+
+    if new_x2 < new_x1 < new_x3 and new_y1 < new_y3 < new_y2:
+        mov_x = 47 - new_x1
+        mov_y = 30 - new_y1
+
+        new_x2026, new_y2026 = orientation(x2026, y2026)
+        (part2_x, part2_y) = (new_x2026 + mov_x, new_y2026 + mov_y)
+
+print(f"Part 1: {part1}")
+print(f"Part 2: {part2_x},{part2_y}")
