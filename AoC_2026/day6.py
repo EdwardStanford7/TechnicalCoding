@@ -85,8 +85,7 @@ orientations = [
     lambda x, y: (-y, -x),
 ]
 
-part2_x = 0
-part2_y = 0
+part2 = None
 
 for orientation in orientations:
     new_x1, new_y1 = orientation(x1, y1)
@@ -98,7 +97,7 @@ for orientation in orientations:
         mov_y = 30 - new_y1
 
         new_x2026, new_y2026 = orientation(x2026, y2026)
-        (part2_x, part2_y) = (new_x2026 + mov_x, new_y2026 + mov_y)
+        part2 = (new_x2026 + mov_x, new_y2026 + mov_y)
 
 print(f"Part 1: {part1}")
-print(f"Part 2: {part2_x},{part2_y}")
+print(f"Part 2: {part2}")
