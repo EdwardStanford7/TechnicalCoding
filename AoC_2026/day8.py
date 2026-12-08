@@ -1,21 +1,35 @@
+from functools import cache
+from math import isqrt
+
 seed = "hrcqnwdf"
-password_start = 1454
-password_length = 16
+start = 1454
+length = 16
+base = len(seed)
 
-password = seed
-n = 1
-while len(password) < password_start + password_length:
-    password += password[n - 1 : 2 * n - 1][::-1]
-    n += 1
-part1 = password[password_start - 1 : password_start + password_length - 1]
 
-# password_start += 100000000000000
-# password = seed
-# n = 1
-# while len(password) < password_start + password_length:
-#     password += password[n - 1 : 2 * n - 1][::-1]
-#     n += 1
-# part2 = password[password_start - 1 : password_start + password_length - 1]
+@cache
+def get_n(target):
+    n = isqrt(target) // 2
+    while (n + 1) * n // 2 + base < target:
+        n += 1
+    return n - 1
+
+
+def solve_char(target):
+    while target > base:
+        n = get_n(target)
+        offset = target - base - (n + 1) * n // 2
+        target = 2 * n + 2 - offset
+    return target
+
+
+part1 = "".join(
+    [seed[solve_char(target) - 1] for target in range(start, start + length)]
+)
+start += 100000000000000
+part2 = "".join(
+    [seed[solve_char(target) - 1] for target in range(start, start + length)]
+)
 
 print(f"Part 1: {part1}")
-# print(f"Part 2: {part2}")
+print(f"Part 2: {part2}")
