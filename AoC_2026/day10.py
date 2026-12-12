@@ -4,7 +4,6 @@ from sys import exit
 
 regions = []
 with open("inputs/day10.txt", "r", encoding="utf-8") as file:
-    # input_grid = [list(line.strip()) for line in file]
     current_region = []
     for line in file:
         line = line.strip()
