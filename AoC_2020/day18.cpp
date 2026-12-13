@@ -1,17 +1,15 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <string>
 #include <vector>
+
+namespace day18 {
 
 long long int evaluate_expression_part1_rules(std::string expression);
 long long int evaluate_expression_part2_rules(std::string expression);
 
-int main() {
-    std::ifstream input("inputs/day18.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day18.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
     std::string line;
     std::vector<std::string> expressions;
     while (std::getline(input, line))
@@ -21,13 +19,13 @@ int main() {
     for (int i = 0; i < expressions.size(); ++i)
         result += evaluate_expression_part1_rules(expressions.at(i));
 
-    std::cout << "Part 1: " << result << std::endl;
+    const auto part1 = result;
 
     result = 0;
     for (int i = 0; i < expressions.size(); ++i)
         result += evaluate_expression_part2_rules(expressions.at(i));
 
-    std::cout << "Part 2: " << result << std::endl;
+    return {std::to_string(part1), std::to_string(result)};
 }
 
 long long int evaluate_expression_part1_rules(std::string expression) {
@@ -183,3 +181,5 @@ long long int evaluate_expression_part2_rules(std::string expression) {
     }
     return std::stol(expression);
 }
+
+} // namespace day18

@@ -1,7 +1,11 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
+#include <stdexcept>
 #include <string>
 #include <vector>
+
+namespace day24 {
 
 class Tiles {
   public:
@@ -122,8 +126,7 @@ class Tiles {
         } else if (floor.at(position.first).at(position.second) == "black") {
             floor.at(position.first).at(position.second) = "white";
         } else if (floor.at(position.first).at(position.second) == "error") {
-            std::cerr << "it hit a spot it wasn't supposed to hit" << std::endl;
-            abort();
+            throw std::runtime_error("Cannot flip an invalid floor tile");
         }
     }
 
@@ -200,9 +203,8 @@ class Tiles {
 
     int count_adjacent_blacks(int i, int j) {
         if (floor.at(i).at(j) == "error") {
-            std::cerr << floor.at(i).at(j) << " in count adjacent blacks method"
-                      << std::endl;
-            abort();
+            throw std::runtime_error(
+                "Cannot count neighbors of an invalid floor tile");
         }
 
         int num_adjacent_blacks = 0;
@@ -242,12 +244,7 @@ class Tiles {
     }
 };
 
-int main() {
-    std::ifstream input("inputs/day24.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day24.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
     std::string line;
 
     std::vector<std::string> instructions;
@@ -256,9 +253,9 @@ int main() {
         instructions.push_back(line);
 
     Tiles lobby_floor = Tiles(instructions);
-    int result = lobby_floor.finish_floor_with_instructions();
-    std::cout << "Part 1: " << result << std::endl;
-
-    result = lobby_floor.finish_floor_by_rules(100);
-    std::cout << "Part 2: " << result << std::endl;
+    const int part1 = lobby_floor.finish_floor_with_instructions();
+    const int part2 = lobby_floor.finish_floor_by_rules(100);
+    return {std::to_string(part1), std::to_string(part2)};
 }
+
+} // namespace day24

@@ -1,15 +1,12 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <string>
 #include <vector>
 
-int main() {
-    std::ifstream input("inputs/day9.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day9.txt\n";
-        return 1;
-    }
+namespace day9 {
 
+DayResult run(std::istream &input) {
     std::vector<long long int> numbers;
 
     std::string line;
@@ -36,7 +33,6 @@ int main() {
             break;
         }
     }
-    std::cout << "Part 1: " << result1 << std::endl;
 
     long long int result2;
     long long int lowest = 1000000000000000;
@@ -57,5 +53,7 @@ int main() {
         }
     }
     result2 = lowest + highest;
-    std::cout << "Part 2: " << result2 << std::endl;
+    return {std::to_string(result1), std::to_string(result2)};
 }
+
+} // namespace day9

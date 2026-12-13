@@ -1,19 +1,18 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <algorithm>
+#include <istream>
 #include <sstream>
 #include <string>
 #include <unordered_set>
 #include <vector>
 
+namespace day4 {
+
 bool is_part_one_valid(std::vector<std::string> passport);
 bool is_part_two_valid(std::vector<std::string> passport);
 
-int main() {
-    std::ifstream input("inputs/day4.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day4.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
 
     std::vector<std::vector<std::string>> passports;
 
@@ -42,8 +41,7 @@ int main() {
                 result2 += 1;
         }
     }
-    std::cout << "Part 1: " << result1 << std::endl;
-    std::cout << "Part 2: " << result2 << std::endl;
+    return {std::to_string(result1), std::to_string(result2)};
 }
 
 bool is_part_one_valid(std::vector<std::string> passport) {
@@ -138,3 +136,5 @@ bool is_part_two_valid(std::vector<std::string> passport) {
     }
     return true;
 }
+
+} // namespace day4

@@ -1,29 +1,5 @@
 from collections import deque
 from math import prod
-from sys import exit
-
-regions = []
-with open("inputs/day10.txt", "r", encoding="utf-8") as file:
-    current_region = []
-    for line in file:
-        line = line.strip()
-        if line == "":
-            regions.append(current_region)
-            current_region = []
-        else:
-            current_region.append(list(line.strip()))
-regions.append(current_region)
-
-
-def print_region(region):
-    for line in region:
-        print("".join(line))
-
-
-def print_regions(regions):
-    for region in regions:
-        print()
-        print(region)
 
 
 def solve_robot(region, robot_loc):
@@ -49,8 +25,7 @@ def solve_robot(region, robot_loc):
         queue.append(((row, col - 1), current_path + "L"))
         queue.append(((row, col + 1), current_path + "R"))
 
-    print("PANIC")
-    exit()
+    raise RuntimeError(f"no shelter reachable from {robot_loc}")
 
 
 def solve_region(region):
@@ -74,9 +49,17 @@ def solve_region(region):
     # return sum([len(path) for path in best_paths])
 
 
-# [solve_region(region) for region in regions]
+def run(text):
+    regions = []
+    current_region = []
+    for line in text.splitlines():
+        line = line.strip()
+        if line == "":
+            regions.append(current_region)
+            current_region = []
+        else:
+            current_region.append(list(line.strip()))
+    regions.append(current_region)
 
-part1 = prod([solve_region(region) for region in regions])
-
-print(f"Part 1: {part1}")
-# print(f"Part 2: {part2}")
+    part1 = prod([solve_region(region) for region in regions])
+    return part1, None

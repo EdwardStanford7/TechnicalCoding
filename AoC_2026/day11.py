@@ -1,8 +1,9 @@
 from functools import reduce
 
-program = []
-with open("inputs/day11.txt", "r", encoding="utf-8") as file:
-    for line in file:
+
+def run(text):
+    program = []
+    for line in text.splitlines():
         if "if" in line:
             [_, _, left, op, right, _, _, cond_operator, compare] = line.split(" ")
             match (op, cond_operator):
@@ -39,16 +40,14 @@ with open("inputs/day11.txt", "r", encoding="utf-8") as file:
                     program.append(lambda acc, left=left: int(left) - acc)
 
 
-def evaluate_program(input):
-    return reduce(lambda acc, inst: inst(acc), program, input)
+    def evaluate_program(input):
+        return reduce(lambda acc, inst: inst(acc), program, input)
 
 
-part1 = evaluate_program(2026)
+    part1 = evaluate_program(2026)
 
-part2 = 0
-for id in range(10000):
-    if evaluate_program(id) == 2026:
-        part2 += 1
-
-print(f"Part 1: {part1}")
-print(f"Part 2: {part2}")
+    part2 = 0
+    for id in range(10000):
+        if evaluate_program(id) == 2026:
+            part2 += 1
+    return part1, part2

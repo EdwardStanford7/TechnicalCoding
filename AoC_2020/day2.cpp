@@ -1,17 +1,15 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <string>
 #include <vector>
+
+namespace day2 {
 
 bool is_part_one_valid(std::vector<int> password);
 bool is_part_two_valid(std::vector<int> password);
 
-int main() {
-    std::ifstream input("inputs/day2.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day2.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
     std::vector<std::vector<int>> passwords;
     int first, second;
     char dash, letter, colon;
@@ -26,14 +24,13 @@ int main() {
         if (is_part_one_valid(passwords.at(i)))
             result1 += 1;
     }
-    std::cout << "Part 1: " << result1 << std::endl;
 
     int result2 = 0;
     for (int i = 0; i < passwords.size(); ++i) {
         if (is_part_two_valid(passwords.at(i)))
             result2 += 1;
     }
-    std::cout << "Part 2: " << result2 << std::endl;
+    return {std::to_string(result1), std::to_string(result2)};
 }
 
 bool is_part_one_valid(std::vector<int> password) {
@@ -56,3 +53,5 @@ bool is_part_two_valid(std::vector<int> password) {
             return true;
     return false;
 }
+
+} // namespace day2

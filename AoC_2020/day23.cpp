@@ -1,7 +1,11 @@
-#include <iostream>
+#include "days.h"
+
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
+
+namespace day23 {
 
 class Cups {
   public:
@@ -100,7 +104,7 @@ class Cups {
     }
 };
 
-int main() {
+DayResult run(std::istream &) {
     constexpr std::string_view labels = "562893147";
 
     std::vector<unsigned long> input;
@@ -109,10 +113,9 @@ int main() {
 
     Cups game1 = Cups(input);
     std::vector<unsigned long> result = game1.play_game(100);
-    std::cout << "Part 1: ";
+    std::string part1;
     for (unsigned long i = 0; i < result.size(); ++i)
-        std::cout << result.at(i);
-    std::cout << std::endl;
+        part1 += std::to_string(result.at(i));
 
     // this part takes a couple minutes because unordered maps are trash
 
@@ -121,5 +124,7 @@ int main() {
 
     Cups game2 = Cups(input);
     result = game2.play_game(10000000);
-    std::cout << "Part 2: " << result.at(0) * result.at(1) << std::endl;
+    return {part1, std::to_string(result.at(0) * result.at(1))};
 }
+
+} // namespace day23

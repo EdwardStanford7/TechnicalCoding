@@ -27,9 +27,8 @@ def calculate_permutations(reachable_numbers, depth, target):
     return calculate_permutations(reachable_numbers, depth + 1, target)
 
 
-part1 = sum(set().union(*calculate_permutations([{0}], 1, 3)))
-# Empirically tested more and more depths until the number stopped changing. From 12+ it was always the same
-part2 = sum(set().union(*calculate_permutations([{0}], 1, 12)))
-
-print(f"Part 1: {part1}")
-print(f"Part 2: {part2}")
+def run(text):
+    part1 = sum(set().union(*calculate_permutations([{0}], 1, 3)))
+    # Empirically tested more and more depths until the number stopped changing. From 12+ it was always the same
+    part2 = sum(set().union(*calculate_permutations([{0}], 1, 12)))
+    return part1, part2

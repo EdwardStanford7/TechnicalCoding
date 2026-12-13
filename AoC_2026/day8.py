@@ -1,7 +1,6 @@
 from functools import cache
 
 seed = "hrcqnwdf"
-start = 1454
 length = 16
 base = len(seed)
 
@@ -25,13 +24,13 @@ def solve_char(target):
     return target
 
 
-part1 = "".join(
-    [seed[solve_char(target) - 1] for target in range(start, start + length)]
-)
-start += 100000000000000
-part2 = "".join(
-    [seed[solve_char(target) - 1] for target in range(start, start + length)]
-)
-
-print(f"Part 1: {part1}")
-print(f"Part 2: {part2}")
+def run(text):
+    start = 1454
+    part1 = "".join(
+        [seed[solve_char(target) - 1] for target in range(start, start + length)]
+    )
+    start += 100000000000000
+    part2 = "".join(
+        [seed[solve_char(target) - 1] for target in range(start, start + length)]
+    )
+    return part1, part2

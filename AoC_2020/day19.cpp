@@ -1,11 +1,14 @@
+#include "days.h"
+
 #include <algorithm>
-#include <fstream>
-#include <iostream>
+#include <istream>
 #include <sstream>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+namespace day19 {
 
 class Satellite_messages {
   public:
@@ -106,12 +109,7 @@ class Satellite_messages {
     }
 };
 
-int main() {
-    std::ifstream input("inputs/day19.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day19.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
 
     std::vector<std::string> rules;
     std::vector<std::string> messages;
@@ -129,7 +127,10 @@ int main() {
     }
 
     Satellite_messages matcher(rules);
-    std::cout << "Part 1: " << matcher.check_messages(messages) << '\n';
+    const auto part1 = matcher.check_messages(messages);
     matcher.update_part_two_rules();
-    std::cout << "Part 2: " << matcher.check_messages(messages) << '\n';
+    return {std::to_string(part1),
+            std::to_string(matcher.check_messages(messages))};
 }
+
+} // namespace day19

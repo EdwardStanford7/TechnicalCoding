@@ -1,8 +1,8 @@
-from z3 import Real, Solver, sat
+def run(text):
+    from z3 import Real, Solver, sat
 
-s = Solver()
-with open("inputs/day7.txt", "r", encoding="utf-8") as file:
-    for line in file:
+    s = Solver()
+    for line in text.splitlines():
         (name, _, rest) = line.split(" ", 2)
         name = name.strip()
         if "at" in rest:
@@ -23,11 +23,9 @@ with open("inputs/day7.txt", "r", encoding="utf-8") as file:
             s.add(2 * Real(f"{name}x") == Real(f"{var1}x") + Real(f"{var2}x"))
             s.add(2 * Real(f"{name}y") == Real(f"{var1}y") + Real(f"{var2}y"))
 
-assert s.check() == sat
-model = s.model()
+    assert s.check() == sat
+    model = s.model()
 
-part1 = (model[Real("SHOVELx")], model[Real("SHOVELy")])
-part2 = (model[Real("Xx")], model[Real("Xy")])
-
-print(f"Part 1: {part1}")
-print(f"Part 2: {part2}")
+    part1 = (model[Real("SHOVELx")], model[Real("SHOVELy")])
+    part2 = (model[Real("Xx")], model[Real("Xy")])
+    return part1, part2

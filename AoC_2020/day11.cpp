@@ -1,8 +1,12 @@
+#include "days.h"
+
 #include <algorithm>
-#include <fstream>
-#include <iostream>
+#include <istream>
+#include <stdexcept>
 #include <string>
 #include <vector>
+
+namespace day11 {
 
 using Layout = std::vector<std::string>;
 
@@ -64,8 +68,7 @@ std::size_t occupied_at_equilibrium(Layout layout, bool visible,
     return occupied;
 }
 
-int main() {
-    std::ifstream input("inputs/day11.txt");
+DayResult run(std::istream &input) {
     Layout layout;
     for (std::string row; std::getline(input, row);) {
         if (!row.empty() && row.back() == '\r')
@@ -74,17 +77,15 @@ int main() {
             continue;
         if ((!layout.empty() && row.size() != layout.front().size()) ||
             row.find_first_not_of(".L#") != std::string::npos) {
-            std::cerr << "Invalid seating layout: inputs/day11.txt\n";
-            return 1;
+            throw std::invalid_argument("Invalid seating layout");
         }
         layout.push_back(row);
     }
-    if (layout.empty() || input.bad()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day11.txt\n";
-        return 1;
-    }
+    if (layout.empty())
+        throw std::invalid_argument("Seating layout has no rows");
 
-    std::cout << "Part 1: " << occupied_at_equilibrium(layout, false, 4)
-              << '\n';
-    std::cout << "Part 2: " << occupied_at_equilibrium(layout, true, 5) << '\n';
+    return {std::to_string(occupied_at_equilibrium(layout, false, 4)),
+            std::to_string(occupied_at_equilibrium(layout, true, 5))};
 }
+
+} // namespace day11

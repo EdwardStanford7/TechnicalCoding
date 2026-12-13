@@ -1,17 +1,15 @@
+#include "days.h"
+
 #include <cmath>
-#include <fstream>
-#include <iostream>
+#include <istream>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
-int main() {
-    std::ifstream input("inputs/day12.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day12.txt\n";
-        return 1;
-    }
+namespace day12 {
 
+DayResult run(std::istream &input) {
     std::vector<std::string> navigation_instructions;
 
     std::string line;
@@ -79,7 +77,7 @@ int main() {
         }
     }
 
-    std::cout << "Part 1: " << std::abs(N_S) + std::abs(E_W) << std::endl;
+    const int result1 = std::abs(N_S) + std::abs(E_W);
 
     std::pair<int, int> position_of_ship;
     std::pair<int, int> position_of_waypoint(10, 1);
@@ -130,8 +128,9 @@ int main() {
                     1, navigation_instructions.at(i).size() - 1));
         }
     }
-    std::cout << "Part 2: "
-              << std::abs(position_of_ship.first) +
-                     std::abs(position_of_ship.second)
-              << std::endl;
+    const int result2 =
+        std::abs(position_of_ship.first) + std::abs(position_of_ship.second);
+    return {std::to_string(result1), std::to_string(result2)};
 }
+
+} // namespace day12

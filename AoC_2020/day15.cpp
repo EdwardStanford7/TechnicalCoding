@@ -1,6 +1,10 @@
+#include "days.h"
+
 #include <array>
-#include <iostream>
+#include <string>
 #include <vector>
+
+namespace day15 {
 
 constexpr std::array<int, 7> starting_numbers{9, 12, 1, 4, 17, 0, 18};
 
@@ -19,7 +23,9 @@ int spoken_at(int target_turn) {
     return spoken;
 }
 
-int main() {
-    std::cout << "Part 1: " << spoken_at(2020) << '\n';
-    std::cout << "Part 2: " << spoken_at(30'000'000) << '\n';
+DayResult run(std::istream &) {
+    return {std::to_string(spoken_at(2020)),
+            std::to_string(spoken_at(30'000'000))};
 }
+
+} // namespace day15

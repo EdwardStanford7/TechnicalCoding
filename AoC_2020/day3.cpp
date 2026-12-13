@@ -1,17 +1,15 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <string>
 #include <vector>
+
+namespace day3 {
 
 long long int sledding(int delta_x, int delta_y,
                        std::vector<std::string> &grid);
 
-int main() {
-    std::ifstream input("inputs/day3.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day3.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
 
     std::vector<std::string> grid;
 
@@ -24,11 +22,11 @@ int main() {
         count += 1;
     }
 
-    std::cout << "Part 1: " << sledding(3, 1, grid) << std::endl;
-    long long int result = sledding(1, 1, grid) * sledding(3, 1, grid) *
-                           sledding(5, 1, grid) * sledding(7, 1, grid) *
-                           sledding(1, 2, grid);
-    std::cout << "Part 2: " << result << std::endl;
+    long long int result1 = sledding(3, 1, grid);
+    long long int result2 = sledding(1, 1, grid) * result1 *
+                            sledding(5, 1, grid) * sledding(7, 1, grid) *
+                            sledding(1, 2, grid);
+    return {std::to_string(result1), std::to_string(result2)};
 }
 
 long long int sledding(int delta_x, int delta_y,
@@ -42,3 +40,5 @@ long long int sledding(int delta_x, int delta_y,
     }
     return result;
 }
+
+} // namespace day3

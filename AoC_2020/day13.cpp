@@ -1,11 +1,15 @@
-#include <iostream>
+#include "days.h"
 #include <limits>
 #include <numeric>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
-int main() {
+namespace day13 {
+
+DayResult run(std::istream &) {
     constexpr long long start_timestamp = 1002576;
     const std::string schedule =
         "13,x,x,x,x,x,x,37,x,x,x,x,x,449,x,29,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,"
@@ -23,7 +27,7 @@ int main() {
             continue;
         long long bus = std::stoll(token);
         if (bus <= 0)
-            return 1;
+            throw std::invalid_argument("Bus ID must be positive");
         buses.emplace_back(bus, offset);
         long long wait = (bus - start_timestamp % bus) % bus;
         if (wait < best_wait) {
@@ -32,20 +36,19 @@ int main() {
         }
     }
     if (buses.empty())
-        return 1;
-    std::cout << "Part 1: " << best_wait * best_bus << '\n';
+        throw std::invalid_argument("Bus schedule has no buses");
 
     long long timestamp = 0;
     long long interval = 1;
     for (auto [bus, position] : buses) {
-        if ((timestamp + position) % std::gcd(interval, bus) != 0) {
-            std::cerr << "Bus schedule has no solution\n";
-            return 1;
-        }
+        if ((timestamp + position) % std::gcd(interval, bus) != 0)
+            throw std::runtime_error("Bus schedule has no solution");
         while ((timestamp + position) % bus != 0)
             timestamp += interval;
         // Stepping by this interval preserves every constraint matched so far.
         interval = std::lcm(interval, bus);
     }
-    std::cout << "Part 2: " << timestamp << '\n';
+    return {std::to_string(best_wait * best_bus), std::to_string(timestamp)};
 }
+
+} // namespace day13

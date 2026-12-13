@@ -1,24 +1,24 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
-int main() {
-    std::ifstream input("inputs/day1.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day1.txt\n";
-        return 1;
-    }
+namespace day1 {
+
+DayResult run(std::istream &input) {
     std::vector<int> expense_report;
     for (int expense; input >> expense;)
         expense_report.push_back(expense);
 
+    std::optional<int> result1;
+    std::optional<int> result2;
     for (int i = 0; i < expense_report.size(); ++i) {
         for (int j = i + 1; j < expense_report.size(); ++j) {
             if (expense_report.at(i) + expense_report.at(j) == 2020)
-                std::cout << "Part 1: "
-                          << expense_report.at(i) * expense_report.at(j)
-                          << std::endl;
+                result1 = expense_report.at(i) * expense_report.at(j);
         }
     }
     for (int i = 0; i < expense_report.size(); ++i) {
@@ -27,11 +27,16 @@ int main() {
                 if (expense_report.at(i) + expense_report.at(j) +
                         expense_report.at(k) ==
                     2020)
-                    std::cout << "Part 2: "
-                              << expense_report.at(i) * expense_report.at(j) *
-                                     expense_report.at(k)
-                              << std::endl;
+                    result2 = expense_report.at(i) * expense_report.at(j) *
+                              expense_report.at(k);
             }
         }
     }
+    if (!result1)
+        throw std::runtime_error("No pair sums to 2020");
+    if (!result2)
+        throw std::runtime_error("No triple sums to 2020");
+    return {std::to_string(*result1), std::to_string(*result2)};
 }
+
+} // namespace day1

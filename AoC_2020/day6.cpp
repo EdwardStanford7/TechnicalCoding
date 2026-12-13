@@ -1,20 +1,18 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <sstream>
 #include <string>
 #include <unordered_set>
 #include <vector>
 
+namespace day6 {
+
 int get_num_questions_answered(std::vector<std::string> one_group_answers);
 int get_num_questions_everybody_answered(
     std::vector<std::string> one_group_answers);
 
-int main() {
-    std::ifstream input("inputs/day6.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day6.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
 
     std::vector<std::vector<std::string>> answers;
 
@@ -41,8 +39,7 @@ int main() {
         result2 += get_num_questions_everybody_answered(answers.at(i));
     }
 
-    std::cout << "Part 1: " << result1 << std::endl;
-    std::cout << "Part 2: " << result2 << std::endl;
+    return {std::to_string(result1), std::to_string(result2)};
 }
 
 int get_num_questions_answered(std::vector<std::string> one_group_answers) {
@@ -90,3 +87,5 @@ int get_num_questions_everybody_answered(
 
     return result;
 }
+
+} // namespace day6

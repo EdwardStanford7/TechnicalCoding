@@ -1,6 +1,8 @@
-#include <iostream>
+#include "days.h"
 
-int main() {
+namespace day25 {
+
+DayResult run(std::istream &) {
     constexpr long long card_public_key = 9093927;
     constexpr long long door_public_key = 11001876;
     constexpr long long modulus = 20201227;
@@ -12,5 +14,7 @@ int main() {
         encryption_key = encryption_key * door_public_key % modulus;
     }
 
-    std::cout << "Part 1: " << encryption_key << '\n';
+    return {std::to_string(encryption_key), std::nullopt};
 }
+
+} // namespace day25

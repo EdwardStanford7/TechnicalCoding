@@ -1,22 +1,19 @@
+#include "days.h"
+
 #include <bitset>
-#include <fstream>
-#include <iostream>
+#include <istream>
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+namespace day14 {
 
 void all_possible_bit_value_arrangements(
     long long int value, std::string possible_bit_value_arrangement,
     int position_in_string,
     std::unordered_map<long long int, long long int> &memory_addresses);
 
-int main() {
-    std::ifstream input("inputs/day14.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day14.txt\n";
-        return 1;
-    }
-
+DayResult run(std::istream &input) {
     std::vector<std::string> initialization_program;
     std::unordered_map<long long int, long long int> memory_addresses;
 
@@ -75,7 +72,7 @@ int main() {
     for (auto address : memory_addresses)
         result += address.second;
 
-    std::cout << "Part 1: " << result << std::endl;
+    const long long int result1 = result;
 
     // Part 2
     memory_addresses = {};
@@ -116,7 +113,7 @@ int main() {
     for (auto address : memory_addresses)
         result += address.second;
 
-    std::cout << "Part 2: " << result << std::endl;
+    return {std::to_string(result1), std::to_string(result)};
 }
 
 void all_possible_bit_value_arrangements(
@@ -135,3 +132,5 @@ void all_possible_bit_value_arrangements(
     memory_addresses[std::stol(possible_bit_value_arrangement, nullptr, 2)] =
         value;
 }
+
+} // namespace day14

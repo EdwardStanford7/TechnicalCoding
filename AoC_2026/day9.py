@@ -1,13 +1,5 @@
 from collections import deque
 
-with open("inputs/day9.txt", "r", encoding="utf-8") as file:
-    grid = [list(line.strip()) for line in file]
-
-
-def print_grid(grid):
-    for line in grid:
-        print("".join(line))
-
 
 # -1 for blocked, 1 for connected, 0 for unknown
 def check_left_trace(row, col, grid):
@@ -138,25 +130,102 @@ def score_grid(grid):
     return score
 
 
-queue = deque()
-for row in range(len(grid)):
-    for col in range(len(grid[row])):
+def simple_solve(grid):
+    queue = deque()
+    for row in range(len(grid)):
+        for col in range(len(grid[row])):
+            if update_one_trace(row, col, grid):
+                queue.append((row, max(col - 1, 0)))
+                queue.append((row, min(col + 1, len(grid[row]) - 1)))
+                queue.append((max(row - 1, 0), col))
+                queue.append((min(row + 1, len(grid) - 1), col))
+
+    while len(queue) != 0:
+        row, col = queue.popleft()
         if update_one_trace(row, col, grid):
             queue.append((row, max(col - 1, 0)))
             queue.append((row, min(col + 1, len(grid[row]) - 1)))
             queue.append((max(row - 1, 0), col))
             queue.append((min(row + 1, len(grid) - 1), col))
 
-while len(queue) != 0:
-    row, col = queue.popleft()
-    if update_one_trace(row, col, grid):
-        queue.append((row, max(col - 1, 0)))
-        queue.append((row, min(col + 1, len(grid[row]) - 1)))
-        queue.append((max(row - 1, 0), col))
-        queue.append((min(row + 1, len(grid) - 1), col))
 
-part1 = score_grid(grid)
+def check_loop(grid, num_blocked):
+    # Always start in top left and then move right
+    num_visited = 1
+    # (row, col, prev_dir)
+    next = (0, 1, "W")
+    while next != (0, 0, "S"):
+        num_visited += 1
+
+        if (
+            next[0] < 0
+            or next[0] >= len(grid)
+            or next[1] < 0
+            or next[1] > len(grid[next[0]])
+        ):
+            return False
+
+        match (grid[next[0]][next[1]], next[2]):
+            case (
+                ("|", "E")
+                | ("|", "W")
+                | ("-", "N")
+                | ("-", "S")
+                | ("F", "N")
+                | ("F", "W")
+                | ("7", "N")
+                | ("7", "E")
+                | ("L", "S")
+                | ("L", "W")
+                | ("J", "E")
+                | ("J", "S")
+            ):
+                return False
+
+            case ("|", "N") | ("F", "E") | ("7", "W"):
+                next = (next[0] + 1, next[1], "N")
+
+            case ("-", "E") | ("7", "S") | ("J", "N"):
+                next = (next[0], next[1] - 1, "E")
+
+            case ("|", "S") | ("L", "E") | ("J", "W"):
+                next = (next[0] - 1, next[1], "S")
+
+            case ("-", "W") | ("F", "S") | ("L", "N"):
+                next = (next[0], next[1] + 1, "W")
+            case _:
+                return False
+
+    return num_visited == len(grid) * len(grid[0]) - num_blocked
 
 
-print(f"Part 1: {part1}")
-# print(f"Part 2: {part2}")
+def full_solve(grid, num_blocked):
+    copy = [["."] * len(grid[0]) for _ in range(len(grid))]
+
+    for row in range(len(grid)):
+        for col in range(len(grid[row])):
+            if grid[row][col] == ".":
+                for trace in ["|", "-", "F", "7", "L", "J"]:
+                    for i, list_row in enumerate(grid):
+                        copy[i][:] = list_row
+
+                    copy[row][col] = trace
+
+                    simple_solve(copy)
+
+                    if check_loop(copy, num_blocked):
+                        grid = copy
+                        return
+
+
+def run(text):
+    grid = [list(line.strip()) for line in text.splitlines()]
+    num_blocked = sum(
+        [sum([(1 if trace == "#" else 0) for trace in line]) for line in grid]
+    )
+
+    simple_solve(grid)
+    part1 = score_grid(grid)
+    full_solve(grid, num_blocked)
+    part2 = score_grid(grid)
+    return part1, part2

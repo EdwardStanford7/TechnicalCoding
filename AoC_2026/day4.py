@@ -20,15 +20,13 @@ def solve_barcode(barcode):
     return len(barcode)
 
 
-part1 = 0
-part2_barcode = ""
+def run(text):
+    part1 = 0
+    part2_barcode = ""
 
-with open("inputs/day4.txt", "r", encoding="utf-8") as file:
-    for line in file:
+    for line in text.splitlines():
         part1 += solve_barcode(line.strip())
         part2_barcode += line.strip()
 
-part2 = solve_barcode(part2_barcode)
-
-print(f"Part 1: {part1}")
-print(f"Part 2: {part2}")
+    part2 = solve_barcode(part2_barcode)
+    return part1, part2

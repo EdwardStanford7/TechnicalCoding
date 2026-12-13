@@ -1,9 +1,10 @@
+#include "days.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
-#include <fstream>
-#include <iostream>
+#include <istream>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -11,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+namespace day20 {
 namespace {
 using Grid = std::vector<std::string>;
 using TileId = std::uint64_t;
@@ -249,18 +251,11 @@ std::size_t water_roughness(const Grid &image) {
 }
 } // namespace
 
-int main() {
-    try {
-        std::ifstream input("inputs/day20.txt");
-        if (!input || input.peek() == std::char_traits<char>::eof())
-            throw std::runtime_error(
-                "Missing, unreadable, or empty input: inputs/day20.txt");
-        const auto tiles = read_tiles(input);
-        const Jigsaw puzzle(tiles);
-        std::cout << "Part 1: " << puzzle.corner_product(tiles) << '\n';
-        std::cout << "Part 2: " << water_roughness(puzzle.image()) << '\n';
-    } catch (const std::exception &error) {
-        std::cerr << error.what() << '\n';
-        return 1;
-    }
+DayResult run(std::istream &input) {
+    const auto tiles = read_tiles(input);
+    const Jigsaw puzzle(tiles);
+    return {std::to_string(puzzle.corner_product(tiles)),
+            std::to_string(water_roughness(puzzle.image()))};
 }
+
+} // namespace day20

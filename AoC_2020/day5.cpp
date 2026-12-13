@@ -1,16 +1,16 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <algorithm>
+#include <istream>
 #include <string>
+#include <utility>
 #include <vector>
+
+namespace day5 {
 
 std::pair<int, int> get_seat(std::string boarding_pass);
 
-int main() {
-    std::ifstream input("inputs/day5.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day5.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
 
     std::vector<std::string> boarding_passes;
 
@@ -39,8 +39,7 @@ int main() {
         if (seatIDs.at(i) - 2 == seatIDs.at(i - 1))
             result2 = seatIDs.at(i) - 1;
 
-    std::cout << "Part 1: " << result1 << std::endl;
-    std::cout << "Part 2: " << result2 << std::endl;
+    return {std::to_string(result1), std::to_string(result2)};
 }
 
 std::pair<int, int> get_seat(std::string boarding_pass) {
@@ -68,3 +67,5 @@ std::pair<int, int> get_seat(std::string boarding_pass) {
 
     return std::make_pair(row, column);
 }
+
+} // namespace day5

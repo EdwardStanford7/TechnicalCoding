@@ -1,17 +1,15 @@
+#include "days.h"
+
 #include <algorithm>
-#include <fstream>
-#include <iostream>
+#include <istream>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
-int main() {
-    std::ifstream input("inputs/day21.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day21.txt\n";
-        return 1;
-    }
+namespace day21 {
+
+DayResult run(std::istream &input) {
     std::string line;
 
     std::vector<std::string> raw_input;
@@ -123,7 +121,6 @@ int main() {
             }
         }
     }
-    std::cout << "Part 1: " << result << std::endl;
 
     std::vector<std::string> alphabetical_allergens;
     for (auto allergen : all_allergens) {
@@ -143,5 +140,7 @@ int main() {
                                       .begin();
         }
     }
-    std::cout << "Part 2: " << ingredients << std::endl;
+    return {std::to_string(result), ingredients};
 }
+
+} // namespace day21

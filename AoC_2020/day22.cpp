@@ -1,8 +1,12 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <vector>
+
+namespace day22 {
 
 void play_one_round(std::vector<int> &player_one_deck,
                     std::vector<int> &player_two_deck, bool player_one_won);
@@ -10,12 +14,7 @@ bool recursive_combat(std::vector<int> &player_one_deck,
                       std::vector<int> &player_two_deck);
 int winner_score(std::vector<int> winner);
 
-int main() {
-    std::ifstream input("inputs/day22.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day22.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
     std::vector<int> starting_decks[2];
     int player = -1;
     for (std::string line; std::getline(input, line);) {
@@ -27,7 +26,7 @@ int main() {
             starting_decks[player].push_back(std::stoi(line));
     }
     if (starting_decks[0].empty() || starting_decks[1].empty())
-        return 1;
+        throw std::runtime_error("Expected two non-empty starting decks");
 
     auto player_one_deck = starting_decks[0];
     auto player_two_deck = starting_decks[1];
@@ -50,7 +49,7 @@ int main() {
     else
         winner = player_two_deck;
 
-    std::cout << "Part 1: " << winner_score(winner) << std::endl;
+    const auto part1 = winner_score(winner);
 
     player_one_deck = starting_decks[0];
     player_two_deck = starting_decks[1];
@@ -62,7 +61,7 @@ int main() {
     else
         winner = player_two_deck;
 
-    std::cout << "Part 2: " << winner_score(winner) << std::endl;
+    return {std::to_string(part1), std::to_string(winner_score(winner))};
 }
 
 void play_one_round(std::vector<int> &player_one_deck,
@@ -143,3 +142,5 @@ int winner_score(std::vector<int> winner) {
 
     return result;
 }
+
+} // namespace day22

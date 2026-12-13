@@ -1,10 +1,13 @@
+#include "days.h"
+
 #include <cstdio>
-#include <fstream>
-#include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <unordered_set>
 #include <vector>
+
+namespace day16 {
 
 struct Field {
     std::string name;
@@ -24,12 +27,7 @@ std::vector<int> parse_ticket(const std::string &line) {
     return ticket;
 }
 
-int main() {
-    std::ifstream input("inputs/day16.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day16.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
     std::vector<Field> fields;
     std::vector<int> your_ticket;
     std::vector<std::vector<int>> nearby_tickets;
@@ -51,8 +49,7 @@ int main() {
                 std::sscanf(line.c_str() + colon + 1, " %d-%d or %d-%d",
                             &field.first_min, &field.first_max,
                             &field.second_min, &field.second_max) != 4) {
-                std::cerr << "Invalid field rule: " << line << '\n';
-                return 1;
+                throw std::invalid_argument("Invalid field rule: " + line);
             }
             field.name = line.substr(0, colon);
             fields.push_back(field);
@@ -61,18 +58,16 @@ int main() {
         else
             nearby_tickets.push_back(parse_ticket(line));
     }
-    if (fields.empty() || your_ticket.size() != fields.size()) {
-        std::cerr << "Your ticket does not match the field rules\n";
-        return 1;
-    }
+    if (fields.empty() || your_ticket.size() != fields.size())
+        throw std::invalid_argument(
+            "Your ticket does not match the field rules");
 
     int error_rate = 0;
     std::vector<std::vector<int>> valid_tickets{your_ticket};
     for (const auto &ticket : nearby_tickets) {
-        if (ticket.size() != fields.size()) {
-            std::cerr << "Nearby ticket does not match the field count\n";
-            return 1;
-        }
+        if (ticket.size() != fields.size())
+            throw std::invalid_argument(
+                "Nearby ticket does not match the field count");
         bool valid_ticket = true;
         for (int value : ticket) {
             bool valid_value = false;
@@ -89,7 +84,6 @@ int main() {
         if (valid_ticket)
             valid_tickets.push_back(ticket);
     }
-    std::cout << "Part 1: " << error_rate << '\n';
 
     std::vector<std::unordered_set<int>> possible_positions(fields.size());
     for (int i = 0; i < fields.size(); ++i)
@@ -111,10 +105,9 @@ int main() {
         while (field < fields.size() &&
                (assigned[field] || possible_positions[field].size() != 1))
             ++field;
-        if (field == fields.size()) {
-            std::cerr << "Could not determine the remaining ticket fields\n";
-            return 1;
-        }
+        if (field == fields.size())
+            throw std::runtime_error(
+                "Could not determine the remaining ticket fields");
 
         int position = *possible_positions[field].begin();
         assigned[field] = true;
@@ -123,5 +116,7 @@ int main() {
         if (fields[field].name.rfind("departure ", 0) == 0)
             product *= your_ticket[position];
     }
-    std::cout << "Part 2: " << product << '\n';
+    return {std::to_string(error_rate), std::to_string(product)};
 }
+
+} // namespace day16

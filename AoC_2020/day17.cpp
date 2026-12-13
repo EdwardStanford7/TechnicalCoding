@@ -1,9 +1,12 @@
+#include "days.h"
+
 #include <array>
-#include <iostream>
 #include <map>
 #include <set>
 #include <string_view>
 #include <vector>
+
+namespace day17 {
 
 using Cube = std::array<int, 4>;
 using ActiveCubes = std::set<Cube>;
@@ -39,7 +42,7 @@ std::size_t active_after_six_cycles(ActiveCubes active, bool four_dimensional) {
     return active.size();
 }
 
-int main() {
+DayResult run(std::istream &) {
     constexpr std::string_view grid[] = {
         "......##", "####.#..", ".##....#", ".##.#..#",
         "........", ".#.#.###", "#.##....", "####.#..",
@@ -53,6 +56,8 @@ int main() {
         ++y;
     }
 
-    std::cout << "Part 1: " << active_after_six_cycles(initial, false) << '\n';
-    std::cout << "Part 2: " << active_after_six_cycles(initial, true) << '\n';
+    return {std::to_string(active_after_six_cycles(initial, false)),
+            std::to_string(active_after_six_cycles(initial, true))};
 }
+
+} // namespace day17

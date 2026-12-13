@@ -1,16 +1,15 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <string>
+#include <utility>
 #include <vector>
+
+namespace day8 {
 
 std::pair<int, bool> run_code(std::vector<std::string> &code);
 
-int main() {
-    std::ifstream input("inputs/day8.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day8.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
 
     std::vector<std::string> code;
 
@@ -21,7 +20,6 @@ int main() {
     }
 
     int result1 = run_code(code).first;
-    std::cout << "Part 1: " << result1 << std::endl;
 
     int result2 = 0;
 
@@ -52,7 +50,7 @@ int main() {
             }
         }
     }
-    std::cout << "Part 2: " << result2 << std::endl;
+    return {std::to_string(result1), std::to_string(result2)};
 }
 
 std::pair<int, bool> run_code(std::vector<std::string> &code) {
@@ -84,3 +82,5 @@ std::pair<int, bool> run_code(std::vector<std::string> &code) {
     }
     return std::make_pair(accumulator, tf);
 }
+
+} // namespace day8

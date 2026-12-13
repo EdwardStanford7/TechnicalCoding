@@ -1,22 +1,20 @@
-#include <fstream>
-#include <iostream>
+#include "days.h"
+
+#include <istream>
 #include <sstream>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
+namespace day7 {
+
 void bag_contains(
     std::vector<std::string> &bag_contents,
     std::unordered_map<std::string, std::vector<std::string>> &all_bags,
     int &result2);
 
-int main() {
-    std::ifstream input("inputs/day7.txt");
-    if (!input || input.peek() == std::char_traits<char>::eof()) {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day7.txt\n";
-        return 1;
-    }
+DayResult run(std::istream &input) {
 
     std::unordered_map<std::string, std::vector<std::string>> all_bags;
 
@@ -58,13 +56,12 @@ int main() {
         }
         searches1.erase(bag);
     }
-    std::cout << "Part 1: " << result1.size() - 1 << std::endl;
 
     int result2 = 0;
 
     bag_contains(all_bags.at("shinygold"), all_bags, result2);
 
-    std::cout << "Part 2: " << result2 << std::endl;
+    return {std::to_string(result1.size() - 1), std::to_string(result2)};
 }
 
 void bag_contains(
@@ -76,3 +73,5 @@ void bag_contains(
         result2 += 1;
     }
 }
+
+} // namespace day7
