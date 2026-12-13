@@ -1,41 +1,21 @@
 CXXFLAGS ?= -O2
+DAYS := 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
+PROGRAMS := $(addprefix .build/day,$(DAYS))
 
-BUILD_DIR := .build
-DAYS := 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17p1 17p2 18 19 20 21 22 23 24 25
-PROGRAMS := $(addprefix day,$(DAYS))
-BINARIES := $(addprefix $(BUILD_DIR)/,$(PROGRAMS))
-
-.PHONY: all build run clean
-
-all: run
-
-build: $(BINARIES)
-
+.PHONY: run build clean
 run: build
-	@status=0; \
-	for program in $(PROGRAMS); do \
-		case "$$program" in \
-			day20) printf '%s\n' 'Skipping day20 (empty stub)'; continue ;; \
-			day17p1|day17p2) input=inputs/day17.txt ;; \
-			*) input="inputs/$$program.txt" ;; \
-		esac; \
-		if [ ! -s "$$input" ]; then \
-			printf 'Skipping %s (missing or empty: %s)\n' "$$program" "$$input"; \
-			continue; \
-		fi; \
-		printf '\n== %s ==\n' "$$program"; \
-		if ! "$(BUILD_DIR)/$$program"; then \
-			printf '%s failed\n' "$$program" >&2; \
-			status=1; \
-		fi; \
-	done; \
-	exit "$$status"
+	@status=0; for program in $(PROGRAMS); do \
+		printf '\n== %s ==\n' "$${program##*/}"; \
+		"$$program" || status=1; \
+	done; exit $$status
 
-$(BUILD_DIR)/%: %.cpp | $(BUILD_DIR)
+build: $(PROGRAMS)
+
+.build/day%: day%.cpp | .build
 	$(CXX) $(CPPFLAGS) -std=c++17 $(CXXFLAGS) $< $(LDFLAGS) $(LDLIBS) -o $@
 
-$(BUILD_DIR):
+.build:
 	mkdir -p $@
 
 clean:
-	rm -rf $(BUILD_DIR)
+	$(RM) -r .build

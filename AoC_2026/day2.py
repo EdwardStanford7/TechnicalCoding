@@ -12,4 +12,4 @@ for next in program:
 part2 = len(program) * 6 - 5
 
 print(f"Part 1: {part1}")
-print(f"Part 1: {part2}")
+print(f"Part 2: {part2}")

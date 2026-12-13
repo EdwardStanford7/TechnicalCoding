@@ -11,7 +11,6 @@ for i in range(len(tree_grid)):
                     and tree_grid[i][j + extra] == "#"
                     and tree_grid[i + extra][j + extra] == "#"
                 ):
-                    # print(f"{i}, {j}, {extra}")
                     part1 += 1
 
 part2 = 0

@@ -1,43 +1,25 @@
-#include <string>
-#include <fstream>
+#include <array>
 #include <iostream>
-#include <sstream>
-#include <unordered_map>
 #include <vector>
 
-int main()
-{
-    std::ifstream input("inputs/day15.txt");
-    if(!input || input.peek() == std::char_traits<char>::eof())
-    {
-        std::cerr << "Missing, unreadable, or empty input: inputs/day15.txt\n";
-        return 1;
-    }
-    std::string line;
-    std::getline(input, line);
-    std::stringstream values(line);
-    std::vector<int> starting_numbers;
-    for(std::string value; std::getline(values, value, ',');)
-        starting_numbers.push_back(std::stoi(value));
-    if(starting_numbers.empty())
-        return 1;
+constexpr std::array<int, 7> starting_numbers{9, 12, 1, 4, 17, 0, 18};
 
-    int last_number = starting_numbers.back();
-    std::unordered_map<int,int> numbers_last_used;
-    for(int i = 0; i + 1 < starting_numbers.size(); ++i)
-        numbers_last_used[starting_numbers[i]] = i;
+int spoken_at(int target_turn) {
+    std::vector<int> last_seen(target_turn, 0);
+    int turn = 1;
+    for (; turn < static_cast<int>(starting_numbers.size()); ++turn)
+        last_seen[starting_numbers[turn - 1]] = turn;
 
-    for(int i = starting_numbers.size() - 1; i < 29999999; ++i)
-    {
-        int new_number;
-        
-        if(numbers_last_used.find(last_number) == numbers_last_used.end())
-            new_number = 0;
-        else
-            new_number = i - numbers_last_used.at(last_number);
-        
-        numbers_last_used[last_number] = i;
-        last_number = new_number;
+    int spoken = starting_numbers.back();
+    for (; turn < target_turn; ++turn) {
+        int previous_turn = last_seen[spoken];
+        last_seen[spoken] = turn;
+        spoken = previous_turn == 0 ? 0 : turn - previous_turn;
     }
-    std::cout << last_number << std::endl;
+    return spoken;
+}
+
+int main() {
+    std::cout << "Part 1: " << spoken_at(2020) << '\n';
+    std::cout << "Part 2: " << spoken_at(30'000'000) << '\n';
 }
