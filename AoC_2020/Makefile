@@ -11,7 +11,7 @@ build: .build/aoc2020
 .build/aoc2020: $(OBJECTS)
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-.build/%.o: %.cpp days.h | .build
+.build/%.o: %.cpp days.hpp | .build
 	$(CXX) $(CPPFLAGS) -std=c++2a $(CXXFLAGS) -c $< -o $@
 
 .build:

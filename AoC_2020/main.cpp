@@ -1,4 +1,4 @@
-#include "days.h"
+#include "days.hpp"
 
 #include <fstream>
 #include <iostream>

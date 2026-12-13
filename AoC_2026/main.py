@@ -28,7 +28,8 @@ def main():
             if number not in EMBEDDED_INPUT_DAYS:
                 text = (INPUTS / f"day{number}.txt").read_text(encoding="utf-8")
             part1, part2 = day.run(text)
-        except Exception as error:
+        # A failing solver should not prevent later days from running.
+        except Exception as error:  # noqa: BLE001
             print(f"Day {number}: {type(error).__name__}: {error}", file=sys.stderr)
             status = 1
             continue
