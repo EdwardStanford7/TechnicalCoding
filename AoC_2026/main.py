@@ -1,5 +1,6 @@
 import argparse
 import sys
+import traceback
 from pathlib import Path
 
 import day1
@@ -38,8 +39,9 @@ def main():
                 text = (INPUTS / f"day{number}.txt").read_text(encoding="utf-8")
             part1, part2 = day.run(text)
         # A failing solver should not prevent later days from running.
-        except Exception as error:  # noqa: BLE001
-            print(f"Day {number}: {type(error).__name__}: {error}", file=sys.stderr)
+        except Exception:  # noqa: BLE001
+            print(f"Day {number} failed:", file=sys.stderr)
+            traceback.print_exc()
             status = 1
             continue
 
