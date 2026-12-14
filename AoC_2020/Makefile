@@ -4,7 +4,7 @@ OBJECTS := $(SOURCES:%.cpp=.build/%.o)
 
 .PHONY: run build clean
 run: build
-	./.build/aoc2020
+	./.build/aoc2020 $(if $(DAY),"$(DAY)")
 
 build: .build/aoc2020
 

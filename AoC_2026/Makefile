@@ -2,4 +2,4 @@ PYTHON ?= python3
 
 .PHONY: run
 run:
-	@$(PYTHON) main.py
+	@$(PYTHON) main.py $(if $(DAY),"$(DAY)")

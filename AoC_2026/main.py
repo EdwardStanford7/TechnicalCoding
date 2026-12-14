@@ -1,3 +1,4 @@
+import argparse
 import sys
 from pathlib import Path
 
@@ -19,10 +20,18 @@ INPUTS = Path(__file__).parent / "inputs"
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Run Advent of Code 2026")
+    parser.add_argument("day", nargs="?", type=int, help="day to run (default: all)")
+    args = parser.parse_args()
+    if args.day is not None and not 1 <= args.day <= len(DAYS):
+        parser.error(f"day must be between 1 and {len(DAYS)}")
+
     print("Advent of Code 2026")
     status = 0
 
     for number, day in enumerate(DAYS, start=1):
+        if args.day is not None and number != args.day:
+            continue
         try:
             text = ""
             if number not in EMBEDDED_INPUT_DAYS:

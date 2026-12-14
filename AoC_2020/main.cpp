@@ -1,9 +1,13 @@
 #include "days.hpp"
 
+#include <algorithm>
+#include <charconv>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 
 struct Day {
     int number;
@@ -11,7 +15,7 @@ struct Day {
     bool uses_file = true;
 };
 
-int main() {
+int main(int argc, char *argv[]) {
     const Day days[] = {
         {1, day1::run},          {2, day2::run},
         {3, day3::run},          {4, day4::run},
@@ -28,9 +32,32 @@ int main() {
         {25, day25::run, false},
     };
 
+    auto usage = [&] {
+        std::cerr << "Usage: " << argv[0] << " [day (1-"
+                  << std::rbegin(days)->number << ")]\n";
+        return 2;
+    };
+    if (argc > 2)
+        return usage();
+
+    int selected_day = 0;
+    if (argc == 2) {
+        const std::string_view arg(argv[1]);
+        const auto end = arg.data() + arg.size();
+        const auto [ptr, error] =
+            std::from_chars(arg.data(), end, selected_day);
+        if (error != std::errc{} || ptr != end ||
+            std::none_of(std::begin(days), std::end(days), [&](const Day &day) {
+                return day.number == selected_day;
+            }))
+            return usage();
+    }
+
     std::cout << "Advent of Code 2020\n";
     int status = 0;
     for (const auto &day : days) {
+        if (selected_day != 0 && day.number != selected_day)
+            continue;
         try {
             std::ifstream input;
             std::istringstream empty;

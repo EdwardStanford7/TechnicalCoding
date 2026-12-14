@@ -43,9 +43,7 @@ impl DayInfo {
     }
 }
 
-fn main() {
-    println!("Advent of Code 2025");
-
+fn main() -> std::process::ExitCode {
     let days: &[DayInfo] = &[
         DayInfo::new(1, Day1::run),
         DayInfo::new(2, Day2::run),
@@ -60,7 +58,23 @@ fn main() {
         DayInfo::new(11, Day11::run),
     ];
 
+    let mut args = std::env::args();
+    let program = args.next().unwrap_or_else(|| "advent_of_code_2025".into());
+    let arg = args.next();
+    let selected_day = arg
+        .as_deref()
+        .and_then(|arg| arg.parse::<u8>().ok())
+        .filter(|day| days.iter().any(|info| info.day == *day));
+    if args.next().is_some() || (arg.is_some() && selected_day.is_none()) {
+        eprintln!("Usage: {program} [day (1-{})]", days.len());
+        return std::process::ExitCode::from(2);
+    }
+
+    println!("Advent of Code 2025");
     for day_info in days {
+        if selected_day.is_some_and(|day| day != day_info.day) {
+            continue;
+        }
         let input = std::fs::read_to_string(format!("inputs/day_{}.txt", day_info.day))
             .expect("Failed to read input file");
         let result = (day_info.run_fn)(input);
@@ -69,4 +83,5 @@ fn main() {
             day_info.day, result.part_1, result.part_2
         );
     }
+    std::process::ExitCode::SUCCESS
 }
