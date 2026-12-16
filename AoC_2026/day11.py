@@ -37,25 +37,16 @@ class Range:
         return f"Range(lower={self.lower!r}, upper={self.upper!r})"
 
 
-def merge_ranges(ranges, new_range):
-    if new_range == None:
-        return ranges
-
-    to_merge = []
-    rest = []
-
-    for range in ranges:
-        if new_range.should_merge(range):
-            to_merge.append(range)
+def merge_ranges(ranges):
+    merged = []
+    for range in sorted(ranges, key=lambda range: range.lower):
+        if merged and range.lower <= merged[-1].upper + 1:
+            previous = merged[-1]
+            if range.upper > previous.upper:
+                merged[-1] = Range(previous.lower, range.upper)
         else:
-            rest.append(range)
-
-    for range in to_merge:
-        new_range = new_range.union(range)
-
-    rest.append(new_range)
-
-    return rest
+            merged.append(range)
+    return merged
 
 
 def reverse_instruction(ranges, instruction):
@@ -66,35 +57,38 @@ def reverse_instruction(ranges, instruction):
             if cond == "<":
                 left = range.intersect(Range(float("-inf"), threshold + constant - 1))
                 if left:
-                    new = merge_ranges(new, left.move(constant))
+                    new.append(left.move(-constant))
                 right = range.intersect(Range(threshold, float("inf")))
-                new = merge_ranges(new, right)
+                if right:
+                    new.append(right)
             elif cond == ">":
                 left = range.intersect(Range(float("-inf"), threshold))
-                new = merge_ranges(new, left)
+                if left:
+                    new.append(left)
                 right = range.intersect(Range(threshold + constant + 1, float("inf")))
                 if right:
-                    new = merge_ranges(new, right.move(-constant))
+                    new.append(right.move(-constant))
             else:  # cond is None
-                new = merge_ranges(new, range.move(-constant))
+                new.append(range.move(-constant))
         elif op == "-":
             if cond == "<":
                 left = range.intersect(Range(-threshold + constant + 1, float("inf")))
                 if left:
-                    new = merge_ranges(new, left.negate().move(constant))
+                    new.append(left.negate().move(constant))
                 right = range.intersect(Range(threshold, float("inf")))
-                new = merge_ranges(new, right)
+                if right:
+                    new.append(right)
             elif cond == ">":
                 left = range.intersect(Range(float("-inf"), threshold))
-                new = merge_ranges(new, left)
+                if left:
+                    new.append(left)
                 right = range.intersect(Range(float("-inf"), -threshold + constant - 1))
                 if right:
-                    new = merge_ranges(new, left.negate().move(constant))
+                    new.append(right.negate().move(constant))
             else:  # cond is None
-                new = merge_ranges(new, range.move(-constant).negate())
+                new.append(range.move(-constant).negate())
 
-    # print(f"moved from {ranges} to {new} with {instruction}")
-    return new
+    return merge_ranges(new)
 
 
 def execute_instruction(input, instruction):
@@ -136,9 +130,8 @@ def run(text):
         part1 = execute_instruction(part1, instruction)
 
     inputs = [Range(2026, 2026)]
-    for i, instruction in enumerate(reversed(program)):
+    for instruction in reversed(program):
         inputs = reverse_instruction(inputs, instruction)
-        print(f"{i}")
     part2 = sum(len(range) for range in inputs)
 
     return part1, part2
