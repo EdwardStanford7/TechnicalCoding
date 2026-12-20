@@ -265,7 +265,7 @@ def undo_state(grid, modified):
 
 
 def full_solve(grid, num_blocked):
-    def recursive_solve(nucleation_site, depth):
+    def recursive_solve(nucleation_site):
         if nucleation_site is None:
             return False
         (row, col, first_option, second_option) = nucleation_site
@@ -283,7 +283,7 @@ def full_solve(grid, num_blocked):
             elif result == -1:
                 valid = False
                 break
-        if valid and recursive_solve(find_nucleation_site(grid), depth + 1):
+        if valid and recursive_solve(find_nucleation_site(grid)):
             return True
 
         undo_state(grid, modified)
@@ -300,13 +300,13 @@ def full_solve(grid, num_blocked):
             elif result == -1:
                 valid = False
                 break
-        if valid and recursive_solve(find_nucleation_site(grid), depth + 1):
+        if valid and recursive_solve(find_nucleation_site(grid)):
             return True
 
         undo_state(grid, modified)
         return False
 
-    return recursive_solve(find_nucleation_site(grid), 0)
+    return recursive_solve(find_nucleation_site(grid))
 
 
 def run(text):
