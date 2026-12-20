@@ -266,11 +266,8 @@ def undo_state(grid, modified):
 
 def full_solve(grid, num_blocked):
     def recursive_solve(nucleation_site, depth):
-        print(depth)
-
         if nucleation_site is None:
             return False
-
         (row, col, first_option, second_option) = nucleation_site
 
         grid[row][col] = first_option
@@ -278,43 +275,38 @@ def full_solve(grid, num_blocked):
         modified.append((row, col))
 
         # Short circuit if we just created any small self contained loops
-        # valid = True
-        for changed_row, changed_col in modified:
-            result = check_loop(grid, num_blocked, (changed_row, changed_col))
-            # if result == -1:
-            #     valid = False
+        valid = True
+        for rr, cc in modified:
+            result = check_loop(grid, num_blocked, (rr, cc))
             if result == 1:
                 return True
-
-        if recursive_solve(find_nucleation_site(grid), depth + 1):
+            elif result == -1:
+                valid = False
+                break
+        if valid and recursive_solve(find_nucleation_site(grid), depth + 1):
             return True
-        undo_state(grid, modified)
 
+        undo_state(grid, modified)
         grid[row][col] = second_option
         modified = simple_solve(grid)
         modified.append((row, col))
 
         # Short circuit if we just created any small self contained loops
-        # valid = True
-        for changed_row, changed_col in modified:
-            result = check_loop(grid, num_blocked, (changed_row, changed_col))
-            # if result == -1:
-            #     valid = False
+        valid = True
+        for rr, cc in modified:
+            result = check_loop(grid, num_blocked, (rr, cc))
             if result == 1:
                 return True
-
-        if recursive_solve(find_nucleation_site(grid), depth + 1):
+            elif result == -1:
+                valid = False
+                break
+        if valid and recursive_solve(find_nucleation_site(grid), depth + 1):
             return True
-        undo_state(grid, modified)
 
+        undo_state(grid, modified)
         return False
 
     return recursive_solve(find_nucleation_site(grid), 0)
-
-
-def print_grid(grid):
-    for line in grid:
-        print("".join(line))
 
 
 def run(text):
